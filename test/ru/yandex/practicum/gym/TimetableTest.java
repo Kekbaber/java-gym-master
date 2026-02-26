@@ -172,5 +172,32 @@ public class TimetableTest {
         Timetable timetable = new Timetable();
         Assertions.assertTrue(timetable.getCountByCoaches().isEmpty());
     }
+
+    @Test
+    void testAddNewTrainingSessionIfInvalidSession() {
+        Timetable timetable = new Timetable();
+
+        Group group = new Group("Акробатика для детей", Age.CHILD, 60);
+        Coach coach = new Coach("Васильев", "Николай", "Сергеевич");
+        TimeOfDay time = new TimeOfDay(10, 0);
+
+        TrainingSession onlyGroup = new TrainingSession(group, null, null, null);
+        TrainingSession onlyCoach = new TrainingSession(null, coach, null, null);
+        TrainingSession onlyDayOfWeek = new TrainingSession(null, null, DayOfWeek.MONDAY, null);
+        TrainingSession onlyTimeOfDay = new TrainingSession(null, null, null, time);
+        TrainingSession nullSession = new TrainingSession(null, null, null, null);
+
+        timetable.addNewTrainingSession(onlyGroup);
+        timetable.addNewTrainingSession(onlyCoach);
+        timetable.addNewTrainingSession(onlyDayOfWeek);
+        timetable.addNewTrainingSession(onlyTimeOfDay);
+        timetable.addNewTrainingSession(nullSession);
+
+        // проверить, что сессии не добавились
+        for (DayOfWeek dayOfWeek : DayOfWeek.values()) {
+            Assertions.assertTrue(timetable.getTrainingSessionsForDay(dayOfWeek).isEmpty());
+            Assertions.assertTrue(timetable.getTrainingSessionsForDayAndTime(dayOfWeek, time).isEmpty());
+        }
+    }
 }
 

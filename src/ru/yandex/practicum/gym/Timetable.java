@@ -8,6 +8,10 @@ public class Timetable {
     private final Map<Coach, CoachStatistic> coachStatistics = new HashMap<>();
 
     public void addNewTrainingSession(TrainingSession trainingSession) {
+        if (isInvalidSession(trainingSession)) {
+            return;
+        }
+
         DayOfWeek dayOfWeek = trainingSession.getDayOfWeek();
         TimeOfDay timeOfDay = trainingSession.getTimeOfDay();
 
@@ -20,22 +24,33 @@ public class Timetable {
         countCoachStatistic(trainingSession.getCoach());
     }
 
+    private boolean isInvalidSession(TrainingSession session) {
+        return session == null
+                || session.getDayOfWeek() == null
+                || session.getTimeOfDay() == null
+                || session.getGroup() == null
+                || session.getCoach() == null;
+    }
+
     private void countCoachStatistic(Coach coach) {
         CoachStatistic coachStatistic = coachStatistics.computeIfAbsent(coach, CoachStatistic::new);
         coachStatistic.incrementTrainingCount();
     }
 
     public SortedMap<TimeOfDay, List<TrainingSession>> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        return timetable.getOrDefault(dayOfWeek, new TreeMap<>());
+        SortedMap<TimeOfDay, List<TrainingSession>> result = timetable.getOrDefault(dayOfWeek, Collections.emptySortedMap());
+        return new TreeMap<>(result);
     }
 
     public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        return timetable.getOrDefault(dayOfWeek, new TreeMap<>()).getOrDefault(timeOfDay, new ArrayList<>());
+        List<TrainingSession> result = timetable.getOrDefault(dayOfWeek, Collections.emptySortedMap())
+                .getOrDefault(timeOfDay, Collections.emptyList());
+        return new ArrayList<>(result);
     }
 
     public List<CoachStatistic> getCountByCoaches() {
         List<CoachStatistic> result = new ArrayList<>(coachStatistics.values());
         result.sort(Comparator.comparingInt(CoachStatistic::getTrainingCounter).reversed());
-        return result;
+        return new ArrayList<>(result);
     }
 }
