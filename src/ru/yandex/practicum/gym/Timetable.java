@@ -25,11 +25,7 @@ public class Timetable {
     }
 
     private boolean isInvalidSession(TrainingSession session) {
-        return session == null
-                || session.getDayOfWeek() == null
-                || session.getTimeOfDay() == null
-                || session.getGroup() == null
-                || session.getCoach() == null;
+        return session == null;
     }
 
     private void countCoachStatistic(Coach coach) {
